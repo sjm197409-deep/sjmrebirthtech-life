@@ -1,0 +1,297 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GuideCard from '../components/GuideCard.astro';
+import { SITE } from '../config/site';
+import { getCategorySummaries, getPublishedGuides } from '../utils/guides';
+
+const guides = await getPublishedGuides();
+const categories = getCategorySummaries(guides);
+const videoCount = guides.filter((g) => Boolean(g.data.videoUrl)).length;
+---
+
+<BaseLayout title={`${SITE.fullName} — ${SITE.tagline}`}>
+  <!-- Creator / Tech Life Hero -->
+  <section class="life-hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge">life.sjmrebirthtech.com · 实操图文库</span>
+        <h1 class="hero-title">
+          把复杂折腾变成<span class="grad">一看就会的实操教程</span>
+        </h1>
+        <p class="hero-desc">
+          欢迎来到 <strong>{SITE.name}（{SITE.englishName}）</strong>。这里专门记录可复现的域名建站、Cloudflare 玩法、AI 工具提效与数字生活避坑指南。
+        </p>
+        <div class="hero-actions">
+          <a href="#guides-list" class="btn btn-primary">浏览全部教程 ({guides.length})</a>
+          <a href={SITE.channelUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            YouTube {SITE.channelHandle} ↗
+          </a>
+          <a href={SITE.mainSiteUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            {SITE.mainSiteName} ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="card hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">{guides.length}</span>
+          <span class="stat-label">篇实操图文</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">{categories.length}</span>
+          <span class="stat-label">大核心专栏</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">{videoCount}</span>
+          <span class="stat-label">篇关联视频</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & Search + Guides Grid -->
+  <section class="section" id="guides-list">
+    <div class="container">
+      <div class="toolbar card">
+        <div class="toolbar-top">
+          <input
+            id="guide-search"
+            type="search"
+            class="search-input"
+            placeholder="输入关键词搜索教程（如：Cloudflare、邮箱、2FA、AI）..."
+            aria-label="搜索实操教程"
+          />
+          <label class="video-filter-toggle">
+            <input type="checkbox" id="video-only-toggle" />
+            <span>只看含关联视频</span>
+          </label>
+        </div>
+
+        <div class="category-bar" role="tablist" aria-label="按分类筛选教程">
+          <button type="button" class="pill-btn active" data-category="all">
+            全部 ({guides.length})
+          </button>
+          {
+            categories.map((cat) => (
+              <button type="button" class="pill-btn" data-category={cat.name}>
+                {cat.name} ({cat.count})
+              </button>
+            ))
+          }
+          <a href="/rss.xml" class="pill-btn rss-pill">RSS 订阅</a>
+        </div>
+      </div>
+
+      <div id="guides-grid" class="grid-3">
+        {
+          guides.map((guide) => (
+            <div
+              class="guide-slot"
+              data-category={guide.data.category}
+              data-has-video={guide.data.videoUrl ? 'true' : 'false'}
+              data-search={`${guide.data.title} ${guide.data.description} ${guide.data.category} ${guide.data.tags.join(' ')}`.toLowerCase()}
+            >
+              <GuideCard guide={guide} />
+            </div>
+          ))
+        }
+      </div>
+
+      <p id="empty-result" class="empty-result" hidden>
+        当前筛选条件下暂无教程，请清空关键词或切换全部分类试试。
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .life-hero {
+    padding: 3.6rem 0 3rem;
+    background:
+      radial-gradient(circle at 15% 20%, var(--accent-soft), transparent 44%),
+      radial-gradient(circle at 86% 18%, var(--cyan-soft), transparent 38%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 0.75fr;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .hero-title {
+    margin: 0.9rem 0 0.85rem;
+    font-size: clamp(1.85rem, 3.6vw, 2.65rem);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+  }
+
+  .grad {
+    background: linear-gradient(120deg, var(--accent), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-desc {
+    margin: 0 0 1.45rem;
+    color: var(--text-secondary);
+    font-size: 1.04rem;
+    max-width: 58ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    text-align: center;
+    padding: 1.35rem 1rem;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .stat-num {
+    font-family: var(--font-mono);
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  .toolbar {
+    margin-bottom: 1.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .toolbar-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: center;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    padding: 0.68rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg);
+    color: var(--text);
+    font-size: 0.94rem;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+
+  .video-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+    padding: 0.48rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background-color: var(--bg);
+  }
+
+  .category-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .rss-pill {
+    margin-left: auto;
+  }
+
+  .empty-result {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 860px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .rss-pill {
+      margin-left: 0;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const searchInput = document.getElementById('guide-search');
+    const videoToggle = document.getElementById('video-only-toggle');
+    const categoryButtons = Array.from(document.querySelectorAll('.pill-btn[data-category]'));
+    const slots = Array.from(document.querySelectorAll('.guide-slot'));
+    const emptyState = document.getElementById('empty-result');
+
+    let activeCategory = 'all';
+
+    const applyFilters = () => {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      const videoOnly = Boolean(videoToggle?.checked);
+      let visible = 0;
+
+      for (const slot of slots) {
+        const cat = slot.getAttribute('data-category') || '';
+        const hasVideo = slot.getAttribute('data-has-video') === 'true';
+        const haystack = slot.getAttribute('data-search') || '';
+
+        const matchCat = activeCategory === 'all' || cat === activeCategory;
+        const matchVideo = !videoOnly || hasVideo;
+        const matchQuery = !q || haystack.includes(q);
+        const show = matchCat && matchVideo && matchQuery;
+
+        slot.toggleAttribute('hidden', !show);
+        if (show) visible++;
+      }
+
+      if (emptyState) {
+        emptyState.hidden = visible > 0;
+      }
+    };
+
+    for (const btn of categoryButtons) {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.getAttribute('data-category') || 'all';
+        for (const item of categoryButtons) {
+          item.classList.toggle('active', item === btn);
+        }
+        applyFilters();
+      });
+    }
+
+    searchInput?.addEventListener('input', applyFilters);
+    videoToggle?.addEventListener('change', applyFilters);
+  })();
+</script>

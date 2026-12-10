@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GuideCard from '../../components/GuideCard.astro';
+import {
+  CATEGORY_META,
+  GUIDE_CATEGORIES,
+  SITE,
+  type GuideCategory,
+} from '../../config/site';
+import { getPublishedGuides, getCategorySummaries } from '../../utils/guides';
+
+export async function getStaticPaths() {
+  const guides = await getPublishedGuides();
+  const summaries = getCategorySummaries(guides);
+
+  return GUIDE_CATEGORIES.map((category) => ({
+    params: { category },
+    props: {
+      category,
+      summaries,
+      guides: guides.filter((g) => g.data.category === category),
+    },
+  }));
+}
+
+interface Props {
+  category: GuideCategory;
+  summaries: { name: GuideCategory; count: number }[];
+  guides: Awaited<ReturnType<typeof getPublishedGuides>>;
+}
+
+const { category, summaries, guides } = Astro.props;
+const meta = CATEGORY_META[category];
+---
+
+<BaseLayout
+  title={`${category} | ${SITE.fullName}`}
+  description={meta.desc}
+>
+  <section class="section">
+    <div class="container">
+      <div class="cat-header">
+        <a href="/" class="back-link">← 返回全部教程</a>
+        <div class="cat-title-row">
+          <span class="badge">{meta.badge}</span>
+          <h1 class="page-title">{category}</h1>
+        </div>
+        <p class="cat-desc">{meta.desc}</p>
+      </div>
+
+      <div class="cat-pills">
+        <a href="/" class="pill-btn">全部</a>
+        {
+          summaries.map((item) => (
+            <a
+              href={`/category/${encodeURIComponent(item.name)}/`}
+              class:list={['pill-btn', { active: item.name === category }]}
+            >
+              {item.name} ({item.count})
+            </a>
+          ))
+        }
+      </div>
+
+      {
+        guides.length > 0 ? (
+          <div class="grid-3">
+            {guides.map((guide) => <GuideCard guide={guide} />)}
+          </div>
+        ) : (
+          <div class="card empty-box">该分类下正在整理新教程，敬请期待。</div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cat-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 0.75rem;
+    font-size: 0.92rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .cat-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: clamp(1.75rem, 3.2vw, 2.3rem);
+  }
+
+  .cat-desc {
+    margin: 0.5rem 0 0;
+    color: var(--text-secondary);
+  }
+
+  .cat-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .empty-box {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 2.5rem;
+  }
+</style>

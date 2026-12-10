@@ -1,0 +1,303 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import VideoCard from '../../components/VideoCard.astro';
+import { SITE } from '../../config/site';
+import {
+  estimateReadingMinutes,
+  formatDate,
+  getPublishedGuides,
+  type GuideEntry,
+} from '../../utils/guides';
+
+export async function getStaticPaths() {
+  const guides = await getPublishedGuides();
+  return guides.map((guide, index) => ({
+    params: { slug: guide.slug },
+    props: {
+      guide,
+      prevGuide: guides[index + 1] ?? null,
+      nextGuide: guides[index - 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  guide: GuideEntry;
+  prevGuide: GuideEntry | null;
+  nextGuide: GuideEntry | null;
+}
+
+const { guide, prevGuide, nextGuide } = Astro.props;
+const { Content, headings } = await guide.render();
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const readingMinutes = estimateReadingMinutes(guide.body);
+---
+
+<BaseLayout
+  title={`${guide.data.title} | ${SITE.name}`}
+  description={guide.data.description}
+  ogType="article"
+>
+  <article class="section">
+    <div class="container">
+      <div class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/">全部教程</a>
+          <span>/</span>
+          <a href={`/category/${encodeURIComponent(guide.data.category)}/`}>
+            {guide.data.category}
+          </a>
+        </nav>
+
+        <div class="header-badges">
+          <span class="badge">{guide.data.category}</span>
+          <span class="badge badge-cyan">{guide.data.difficulty}</span>
+          {guide.data.videoUrl && <span class="badge badge-pink">含关联视频</span>}
+        </div>
+
+        <h1 class="article-title">{guide.data.title}</h1>
+        <p class="article-desc">{guide.data.description}</p>
+
+        <div class="article-meta">
+          <time datetime={guide.data.pubDate.toISOString()}>
+            发布于 {formatDate(guide.data.pubDate)}
+          </time>
+          {
+            guide.data.updatedDate && (
+              <span>· 更新于 {formatDate(guide.data.updatedDate)}</span>
+            )
+          }
+          <span>· 约 {readingMinutes} 分钟阅读</span>
+        </div>
+
+        <div class="article-tags">
+          {guide.data.tags.map((tag) => <span class="mini-tag">#{tag}</span>)}
+        </div>
+      </div>
+
+      {
+        guide.data.videoUrl && (
+          <VideoCard
+            videoUrl={guide.data.videoUrl}
+            videoTitle={guide.data.videoTitle}
+            videoPlatform={guide.data.videoPlatform}
+          />
+        )
+      }
+
+      <div class:list={['article-layout', { 'no-toc': tocHeadings.length === 0 }]}>
+        <div class="prose card article-body">
+          <Content />
+        </div>
+
+        {
+          tocHeadings.length > 0 && (
+            <aside class="toc-sidebar" aria-label="教程目录">
+              <div class="card toc-card">
+                <h2 class="toc-title">步骤目录</h2>
+                <ul class="toc-list">
+                  {tocHeadings.map((heading) => (
+                    <li class={`toc-depth-${heading.depth}`}>
+                      <a href={`#${heading.slug}`}>{heading.text}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+          )
+        }
+      </div>
+
+      <nav class="post-nav" aria-label="上下篇教程">
+        {
+          prevGuide ? (
+            <a href={`/guides/${prevGuide.slug}/`} class="card card-interactive post-nav-item">
+              <span class="post-nav-label">← 上一篇教程</span>
+              <span class="post-nav-title">{prevGuide.data.title}</span>
+            </a>
+          ) : (
+            <div />
+          )
+        }
+        {
+          nextGuide && (
+            <a href={`/guides/${nextGuide.slug}/`} class="card card-interactive post-nav-item next">
+              <span class="post-nav-label">下一篇教程 →</span>
+              <span class="post-nav-title">{nextGuide.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-header {
+    max-width: 78ch;
+    margin-bottom: 1.8rem;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 0.85rem;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent);
+  }
+
+  .header-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .article-title {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.75rem, 3.4vw, 2.38rem);
+    line-height: 1.25;
+  }
+
+  .article-desc {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .mini-tag {
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .article-layout.no-toc {
+    grid-template-columns: minmax(0, 820px);
+  }
+
+  .article-body {
+    padding: 2rem 2.2rem;
+  }
+
+  .toc-sidebar {
+    position: sticky;
+    top: 86px;
+  }
+
+  .toc-card {
+    padding: 1.2rem;
+  }
+
+  .toc-title {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+    font-size: 0.88rem;
+  }
+
+  .toc-list a {
+    color: var(--text-secondary);
+    line-height: 1.45;
+    display: block;
+  }
+
+  .toc-list a:hover {
+    color: var(--accent);
+  }
+
+  .toc-depth-3 {
+    padding-left: 0.85rem;
+    font-size: 0.84rem;
+  }
+
+  .post-nav {
+    margin-top: 2.3rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .post-nav-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .post-nav-item.next {
+    text-align: right;
+  }
+
+  .post-nav-label {
+    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  .post-nav-title {
+    font-weight: 600;
+  }
+
+  @media (max-width: 960px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .toc-sidebar {
+      position: static;
+      order: -1;
+    }
+
+    .article-body {
+      padding: 1.4rem 1.25rem;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .post-nav-item.next {
+      text-align: left;
+    }
+  }
+</style>

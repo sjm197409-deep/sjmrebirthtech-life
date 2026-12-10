@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CATEGORY_META, GUIDE_CATEGORIES, SITE } from '../config/site';
+---
+
+<BaseLayout
+  title={`关于专栏 | ${SITE.fullName}`}
+  description={`${SITE.name}（life.sjmrebirthtech.com）定位说明与专栏分类介绍。`}
+>
+  <section class="section">
+    <div class="container">
+      <div class="about-top">
+        <span class="badge">About SJM Tech Life</span>
+        <h1 class="page-title">关于 {SITE.name}</h1>
+        <p class="lead">
+          <strong>{SITE.name}（{SITE.englishName}）</strong> 是 <a href={SITE.mainSiteUrl} target="_blank" rel="noopener noreferrer" class="inline-link">{SITE.mainSiteName}</a> 旗下的实操分享子站，专注把折腾过的工具配置、踩坑记录和数字生活技巧写成“拿来就能用”的图文步骤。
+        </p>
+      </div>
+
+      <div class="grid-2 about-cards">
+        <div class="card">
+          <h2>为什么要做图文配套专栏？</h2>
+          <p>
+            很多技术操作单靠视频一闪而过，真正动手时往往记不清命令参数或页面入口。把关键步骤、DNS 记录表和配置文件沉淀为可搜索的图文教程，无论自己复盘还是分享给朋友，效率都会高很多。
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>与主站 sjmrebirthtech.com 的分工</h2>
+          <p>
+            <strong>sjmrebirthtech.com</strong> 面向企业服务与工程架构博客；而 <strong>life.sjmrebirthtech.com</strong> 更聚焦个人日常效率、域名与边缘网络实操、AI 工具与数字生活技巧。两者独立构建、共享同一份品牌初心。
+          </p>
+        </div>
+      </div>
+
+      <h2 class="sub-heading">四大教程分类</h2>
+      <div class="grid-2">
+        {
+          GUIDE_CATEGORIES.map((cat) => (
+            <a href={`/category/${encodeURIComponent(cat)}/`} class="card card-interactive">
+              <span class="badge">{CATEGORY_META[cat].badge}</span>
+              <h3 class="cat-title">{cat}</h3>
+              <p class="cat-desc">{CATEGORY_META[cat].desc}</p>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="card contact-banner">
+        <div>
+          <h3>关注视频频道与交流联系</h3>
+          <p class="cat-desc">
+            YouTube：<a href={SITE.channelUrl} target="_blank" rel="noopener noreferrer" class="inline-link">{SITE.channelHandle}</a>
+            {' · '}邮箱：{SITE.email}
+          </p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+          <a href={SITE.channelUrl} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">访问 YouTube ↗</a>
+          <a href={`mailto:${SITE.email}`} class="btn btn-primary">发送邮件</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-top {
+    max-width: 72ch;
+    margin-bottom: 2rem;
+  }
+
+  .page-title {
+    margin: 0.7rem 0 0.8rem;
+    font-size: clamp(1.85rem, 3.5vw, 2.4rem);
+  }
+
+  .lead {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+  }
+
+  .inline-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .about-cards {
+    margin-bottom: 2.5rem;
+  }
+
+  .about-cards h2 {
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+
+  .about-cards p {
+    margin-bottom: 0;
+    color: var(--text-secondary);
+  }
+
+  .sub-heading {
+    margin: 0 0 1.2rem;
+    font-size: 1.4rem;
+  }
+
+  .cat-title {
+    margin: 0.75rem 0 0.4rem;
+    font-size: 1.15rem;
+  }
+
+  .cat-desc {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+  }
+
+  .contact-banner {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .contact-banner h3 {
+    margin: 0 0 0.3rem;
+  }
+</style>

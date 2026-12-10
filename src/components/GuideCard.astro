@@ -1,0 +1,119 @@
+---
+import { estimateReadingMinutes, formatDate, type GuideEntry } from '../utils/guides';
+
+interface Props {
+  guide: GuideEntry;
+}
+
+const { guide } = Astro.props;
+const readingMinutes = estimateReadingMinutes(guide.body);
+---
+
+<article class="card card-interactive guide-card">
+  <div class="card-top">
+    <a
+      href={`/category/${encodeURIComponent(guide.data.category)}/`}
+      class="badge"
+    >
+      {guide.data.category}
+    </a>
+    <div class="card-flags">
+      {guide.data.pinned && <span class="badge badge-amber">置顶</span>}
+      {guide.data.videoUrl && <span class="badge badge-pink">含视频</span>}
+      <span class="badge badge-cyan">{guide.data.difficulty}</span>
+    </div>
+  </div>
+
+  <h3 class="guide-title">
+    <a href={`/guides/${guide.slug}/`} class="guide-link">
+      {guide.data.title}
+    </a>
+  </h3>
+
+  <p class="guide-desc">{guide.data.description}</p>
+
+  <div class="guide-footer">
+    <div class="guide-tags">
+      {guide.data.tags.slice(0, 3).map((tag) => <span class="mini-tag">#{tag}</span>)}
+    </div>
+    <div class="guide-meta">
+      <time datetime={guide.data.pubDate.toISOString()}>
+        {formatDate(guide.data.pubDate)}
+      </time>
+      <span>· {readingMinutes} 分钟</span>
+    </div>
+  </div>
+</article>
+
+<style>
+  .guide-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .card-flags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .guide-title {
+    margin: 0 0 0.55rem;
+    font-size: 1.16rem;
+    line-height: 1.4;
+  }
+
+  .guide-link {
+    transition: color 0.16s ease;
+  }
+
+  .guide-link:hover {
+    color: var(--accent);
+  }
+
+  .guide-desc {
+    margin: 0 0 1.15rem;
+    color: var(--text-secondary);
+    font-size: 0.93rem;
+    flex: 1;
+  }
+
+  .guide-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .guide-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .mini-tag {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .guide-meta {
+    font-size: 0.8rem;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+</style>

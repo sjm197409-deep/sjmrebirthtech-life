@@ -1,0 +1,136 @@
+---
+import { GUIDE_CATEGORIES, SITE } from '../config/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div>
+      <div class="footer-title">
+        <img src="/favicon.svg" alt="" width="24" height="24" />
+        <span>{SITE.fullName}</span>
+      </div>
+      <p class="footer-desc">
+        {SITE.tagline}。SJM 焕新科技旗下数字生活与实操经验分享子站。
+      </p>
+      <p class="footer-meta">
+        联系邮箱：<a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h3>教程分类</h3>
+      <ul>
+        {
+          GUIDE_CATEGORIES.map((cat) => (
+            <li>
+              <a href={`/category/${encodeURIComponent(cat)}/`}>{cat}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h3>关联站点</h3>
+      <ul>
+        <li><a href={SITE.channelUrl} target="_blank" rel="noopener noreferrer">YouTube ({SITE.channelHandle})</a></li>
+        <li><a href={SITE.mainSiteUrl} target="_blank" rel="noopener noreferrer">{SITE.mainSiteName}</a></li>
+        <li><a href="/rss.xml">RSS 订阅 (/rss.xml)</a></li>
+        <li><a href="/sitemap-index.xml">站点地图</a></li>
+        <li><a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub (@sjm197409-deep)</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="container footer-bottom">
+    <span>© {year} {SITE.fullName}.</span>
+    <span>Part of SJM Rebirth Tech · sjmrebirthtech.com</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background-color: var(--bg-elevated);
+    padding: 3rem 0 1.8rem;
+    margin-top: 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .footer-title {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 700;
+  }
+
+  .footer-desc {
+    margin: 0.7rem 0;
+    color: var(--text-secondary);
+    font-size: 0.91rem;
+    max-width: 44ch;
+  }
+
+  .footer-meta {
+    margin: 0;
+    font-size: 0.91rem;
+    color: var(--text-secondary);
+  }
+
+  .footer-meta a {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .footer-col h3 {
+    margin: 0 0 0.75rem;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .footer-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .footer-col a {
+    font-size: 0.91rem;
+    color: var(--text-secondary);
+  }
+
+  .footer-col a:hover {
+    color: var(--accent);
+  }
+
+  .footer-bottom {
+    margin-top: 2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 740px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+</style>

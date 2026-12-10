@@ -1,0 +1,137 @@
+---
+import { parseEmbedUrl } from '../utils/guides';
+
+interface Props {
+  videoUrl: string;
+  videoTitle?: string;
+  videoPlatform?: 'YouTube' | 'Bilibili' | '视频教程';
+}
+
+const { videoUrl, videoTitle, videoPlatform } = Astro.props;
+const parsed = parseEmbedUrl(videoUrl);
+const platform = videoPlatform ?? parsed.platform;
+const displayTitle = videoTitle ?? '配套视频讲解';
+---
+
+<div class="card video-card">
+  <div class="video-info">
+    <div class="video-meta">
+      <span class="badge badge-pink">{platform}</span>
+      <span class="video-label">关联视频教程</span>
+    </div>
+    <h2 class="video-title">{displayTitle}</h2>
+    <p class="video-hint">
+      图文步骤已在下方完整整理；如需结合视频画面操作，可直接跳转观看或展开内嵌播放器。
+    </p>
+  </div>
+
+  <div class="video-actions">
+    <a href={videoUrl} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+      前往 {platform} 观看 ↗
+    </a>
+    {
+      parsed.embedUrl && (
+        <button
+          type="button"
+          class="btn btn-secondary toggle-embed-btn"
+          data-embed={parsed.embedUrl}
+        >
+          展开内嵌视频
+        </button>
+      )
+    }
+  </div>
+
+  {parsed.embedUrl && <div class="embed-slot" hidden></div>}
+</div>
+
+<style>
+  .video-card {
+    margin-bottom: 1.75rem;
+    background:
+      linear-gradient(135deg, var(--cyan-soft), var(--accent-soft)),
+      var(--bg-elevated);
+    border-color: var(--border-strong);
+  }
+
+  .video-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .video-label {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .video-title {
+    margin: 0 0 0.45rem;
+    font-size: 1.15rem;
+  }
+
+  .video-hint {
+    margin: 0 0 1rem;
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+  }
+
+  .video-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+  }
+
+  .embed-slot {
+    margin-top: 1.15rem;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background-color: #000000;
+  }
+
+  .embed-slot :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const buttons = document.querySelectorAll('.toggle-embed-btn');
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.video-card');
+        const slot = card?.querySelector('.embed-slot');
+        const embedUrl = btn.getAttribute('data-embed');
+        if (!slot || !embedUrl) return;
+
+        const isHidden = slot.hasAttribute('hidden');
+        if (isHidden) {
+          if (!slot.querySelector('iframe')) {
+            const iframe = document.createElement('iframe');
+            iframe.src = embedUrl;
+            iframe.allow =
+              'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+            iframe.allowFullscreen = true;
+            iframe.loading = 'lazy';
+            slot.appendChild(iframe);
+          }
+          slot.removeAttribute('hidden');
+          btn.textContent = '收起播放器';
+        } else {
+          slot.setAttribute('hidden', '');
+          btn.textContent = '展开内嵌视频';
+        }
+      });
+    }
+  })();
+</script>
