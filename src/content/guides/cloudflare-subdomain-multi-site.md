@@ -5,7 +5,7 @@ pubDate: 2026-12-10
 category: "域名与建站"
 tags: ["Cloudflare", "子域名", "Pages"]
 difficulty: "入门"
-pinned: true
+pinned: false
 ---
 
 很多人注册完 `.com` 域名并搭好主站后，会疑惑：这个域名是不是只能放这一个网站？答案是**完全不是**。
